@@ -1,0 +1,98 @@
+{
+  "name": "DentAI",
+  "description": "Flask web app that analyzes dental X-rays with YOLO models and produces PDF reports for doctors.",
+  "languages": [
+    "css",
+    "html",
+    "json",
+    "python",
+    "sql",
+    "txt"
+  ],
+  "frameworks": [
+    "Flask"
+  ],
+  "files": [
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "sizeLines": 1,
+      "fileCategory": "config"
+    },
+    {
+      "path": "app.py",
+      "language": "python",
+      "sizeLines": 486,
+      "fileCategory": "code"
+    },
+    {
+      "path": "auth.py",
+      "language": "python",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "db.py",
+      "language": "python",
+      "sizeLines": 133,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pdf_report.py",
+      "language": "python",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "requirements.txt",
+      "language": "txt",
+      "sizeLines": 6,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "schema.sql",
+      "language": "sql",
+      "sizeLines": 47,
+      "fileCategory": "data"
+    },
+    {
+      "path": "static/dentai.css",
+      "language": "css",
+      "sizeLines": 29,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/index.html",
+      "language": "html",
+      "sizeLines": 277,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/login.html",
+      "language": "html",
+      "sizeLines": 85,
+      "fileCategory": "markup"
+    }
+  ],
+  "totalFiles": 10,
+  "filteredByIgnore": 4,
+  "estimatedComplexity": "small",
+  "importMap": {
+    ".ua/config.json": [],
+    "app.py": [
+      "auth.py",
+      "db.py",
+      "pdf_report.py"
+    ],
+    "auth.py": [
+      "db.py"
+    ],
+    "db.py": [],
+    "pdf_report.py": [],
+    "requirements.txt": [],
+    "schema.sql": [],
+    "static/dentai.css": [],
+    "templates/index.html": [],
+    "templates/login.html": []
+  }
+}

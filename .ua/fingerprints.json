@@ -1,0 +1,826 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "no-git",
+  "generatedAt": "2026-11-28T13:26:08.453Z",
+  "files": {
+    ".ua/config.json": {
+      "filePath": ".ua/config.json",
+      "contentHash": "e6e1895a8e3cb71f76daebccd84c4fc9877d8a88fb75e476ca22a320e69d4995",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "app.py": {
+      "filePath": "app.py",
+      "contentHash": "94675312c25109f13038f669db17b63c1cdd0622a047f422899bb9c3d7eff127",
+      "functions": [
+        {
+          "name": "root",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "status",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "detect_objects",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "generate_report_route",
+          "params": [],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "analysis_pdf",
+          "params": [
+            "image_id"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "get_form_patient",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "read_upload",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "draw_annotated",
+          "params": [
+            "image",
+            "boxes"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "save_analysis_files",
+          "params": [
+            "patient_id",
+            "image_bytes",
+            "teeth_boxes",
+            "disease_boxes",
+            "report_text"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "run_detector",
+          "params": [
+            "model",
+            "image",
+            "conf",
+            "imgsz",
+            "iou",
+            "skip"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "get_detections",
+          "params": [
+            "image_bytes"
+          ],
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "compute_overlap",
+          "params": [
+            "tooth_box",
+            "finding_box"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "link_findings_to_teeth",
+          "params": [
+            "teeth_boxes",
+            "disease_boxes"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "tooth_sort_key",
+          "params": [
+            "t"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "dedupe_findings",
+          "params": [
+            "linked"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "split_findings",
+          "params": [
+            "linked"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "existing_text",
+          "params": [
+            "existing"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "conditions_table",
+          "params": [
+            "conditions"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "location_text",
+          "params": [
+            "f"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "fallback_paragraphs",
+          "params": [
+            "conditions"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "llm_output_is_valid",
+          "params": [
+            "text",
+            "conditions"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "conditions_paragraphs",
+          "params": [
+            "conditions"
+          ],
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "generate_report",
+          "params": [
+            "teeth_boxes",
+            "disease_boxes"
+          ],
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "collections",
+          "specifiers": [
+            "OrderedDict"
+          ]
+        },
+        {
+          "source": "requests",
+          "specifiers": [
+            "requests"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "request",
+            "Flask",
+            "jsonify",
+            "redirect",
+            "render_template",
+            "session",
+            "send_file"
+          ]
+        },
+        {
+          "source": "PIL",
+          "specifiers": [
+            "Image",
+            "ImageDraw",
+            "ImageFont"
+          ]
+        },
+        {
+          "source": "ultralytics",
+          "specifiers": [
+            "YOLO"
+          ]
+        },
+        {
+          "source": "waitress",
+          "specifiers": [
+            "serve"
+          ]
+        },
+        {
+          "source": "db",
+          "specifiers": [
+            "db"
+          ]
+        },
+        {
+          "source": "auth",
+          "specifiers": [
+            "auth_bp",
+            "login_required",
+            "load_secret_key"
+          ]
+        },
+        {
+          "source": "pdf_report",
+          "specifiers": [
+            "build_pdf"
+          ]
+        }
+      ],
+      "exports": [
+        "root",
+        "status",
+        "detect_objects",
+        "generate_report_route",
+        "analysis_pdf",
+        "get_form_patient",
+        "read_upload",
+        "draw_annotated",
+        "save_analysis_files",
+        "run_detector",
+        "get_detections",
+        "compute_overlap",
+        "link_findings_to_teeth",
+        "tooth_sort_key",
+        "dedupe_findings",
+        "split_findings",
+        "existing_text",
+        "conditions_table",
+        "location_text",
+        "fallback_paragraphs",
+        "llm_output_is_valid",
+        "conditions_paragraphs",
+        "generate_report"
+      ],
+      "totalLines": 487,
+      "hasStructuralAnalysis": true
+    },
+    "auth.py": {
+      "filePath": "auth.py",
+      "contentHash": "29ac2780c1426e5848dfe40c782ec7009d7825e7fa66da268af487b22cf9c97a",
+      "functions": [
+        {
+          "name": "load_secret_key",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "login_required",
+          "params": [
+            "view"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "doctor_json",
+          "params": [
+            "row"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "login_page",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "register",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "login",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "logout",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "me",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "patients_list",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "patients_add",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "secrets",
+          "specifiers": [
+            "secrets"
+          ]
+        },
+        {
+          "source": "functools",
+          "specifiers": [
+            "wraps"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Blueprint",
+            "request",
+            "jsonify",
+            "session",
+            "redirect",
+            "render_template"
+          ]
+        },
+        {
+          "source": "db",
+          "specifiers": [
+            "db"
+          ]
+        }
+      ],
+      "exports": [
+        "load_secret_key",
+        "login_required",
+        "doctor_json",
+        "login_page",
+        "register",
+        "login",
+        "logout",
+        "me",
+        "patients_list",
+        "patients_add"
+      ],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "db.py": {
+      "filePath": "db.py",
+      "contentHash": "7089d8d44595a81d97f41a39c86beef63016c106c1a649da40c36d61d3b385da",
+      "functions": [
+        {
+          "name": "get_conn",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "init_db",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "create_doctor",
+          "params": [
+            "name",
+            "email",
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "check_login",
+          "params": [
+            "email",
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "get_doctor",
+          "params": [
+            "doctor_id"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "create_patient",
+          "params": [
+            "name",
+            "doctor_id"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "list_patients",
+          "params": [
+            "doctor_id"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "get_patient",
+          "params": [
+            "patient_id",
+            "doctor_id"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "save_analysis",
+          "params": [
+            "patient_id",
+            "original_path",
+            "annotated_path",
+            "findings",
+            "report_text"
+          ],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "get_analysis",
+          "params": [
+            "image_id",
+            "doctor_id"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "set_report_pdf",
+          "params": [
+            "image_id",
+            "pdf_path"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "psycopg",
+          "specifiers": [
+            "psycopg"
+          ]
+        },
+        {
+          "source": "psycopg.rows",
+          "specifiers": [
+            "dict_row"
+          ]
+        },
+        {
+          "source": "werkzeug.security",
+          "specifiers": [
+            "generate_password_hash",
+            "check_password_hash"
+          ]
+        }
+      ],
+      "exports": [
+        "get_conn",
+        "init_db",
+        "create_doctor",
+        "check_login",
+        "get_doctor",
+        "create_patient",
+        "list_patients",
+        "get_patient",
+        "save_analysis",
+        "get_analysis",
+        "set_report_pdf"
+      ],
+      "totalLines": 134,
+      "hasStructuralAnalysis": true
+    },
+    "pdf_report.py": {
+      "filePath": "pdf_report.py",
+      "contentHash": "c5e3783da85b079b14426534ab41c63c4039c694835bb865126969713947b6eb",
+      "functions": [
+        {
+          "name": "_clean",
+          "params": [
+            "text"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_inline",
+          "params": [
+            "text"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_image",
+          "params": [
+            "path",
+            "caption"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "_table",
+          "params": [
+            "rows",
+            "col_widths"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "_markdown_to_flowables",
+          "params": [
+            "md"
+          ],
+          "exported": true,
+          "lineCount": 40
+        },
+        {
+          "name": "_tooth_key",
+          "params": [
+            "f"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_footer",
+          "params": [
+            "canvas",
+            "doc"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "build_pdf",
+          "params": [
+            "pdf_path",
+            "data",
+            "doctor_name"
+          ],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "xml.sax.saxutils",
+          "specifiers": [
+            "escape"
+          ]
+        },
+        {
+          "source": "PIL",
+          "specifiers": [
+            "Image"
+          ]
+        },
+        {
+          "source": "reportlab.lib",
+          "specifiers": [
+            "colors"
+          ]
+        },
+        {
+          "source": "reportlab.lib.pagesizes",
+          "specifiers": [
+            "A4"
+          ]
+        },
+        {
+          "source": "reportlab.lib.styles",
+          "specifiers": [
+            "ParagraphStyle",
+            "getSampleStyleSheet"
+          ]
+        },
+        {
+          "source": "reportlab.lib.units",
+          "specifiers": [
+            "mm"
+          ]
+        },
+        {
+          "source": "reportlab.platypus",
+          "specifiers": [
+            "KeepTogether",
+            "Paragraph",
+            "SimpleDocTemplate",
+            "Spacer",
+            "Table",
+            "TableStyle",
+            "Image"
+          ]
+        }
+      ],
+      "exports": [
+        "_clean",
+        "_inline",
+        "_image",
+        "_table",
+        "_markdown_to_flowables",
+        "_tooth_key",
+        "_footer",
+        "build_pdf"
+      ],
+      "totalLines": 185,
+      "hasStructuralAnalysis": true
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "48375abc6329e3c06c6b0ff4ab1eeb8c41267ff86d576ce48460a4e36545bd35",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "schema.sql": {
+      "filePath": "schema.sql",
+      "contentHash": "845bc5fa1070299ae9b3849ee670579556a4513155440484070cda049864f584",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "static/dentai.css": {
+      "filePath": "static/dentai.css",
+      "contentHash": "3e29d7ef9a82ddfa31fe04e53863d938377e6b66406d72e02b574fddf5522995",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "templates/index.html": {
+      "filePath": "templates/index.html",
+      "contentHash": "f81284b7e32f9b39441304a306dcbc2c44d666119efd56ed99d7941dc37c4164",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 278,
+      "hasStructuralAnalysis": false
+    },
+    "templates/login.html": {
+      "filePath": "templates/login.html",
+      "contentHash": "609f779f87581d0c191f3202262fe95ef453967affc6d955b3d65a3550c07896",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 86,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

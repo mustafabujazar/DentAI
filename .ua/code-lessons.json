@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-28T13:26:06.525Z",
+  "files": {
+    "app.py": {
+      "overview": "The application entry point and the whole analysis pipeline.",
+      "sections": [
+        {
+          "title": "Startup and settings",
+          "lineRange": [
+            20,
+            89
+          ],
+          "explanation": "Creates the Flask app, applies the database schema, loads three YOLO models once, and defines thresholds, treatment classes, fixed suggested actions, Ollama settings, an inference lock and a small cache.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Routes",
+          "lineRange": [
+            94,
+            170
+          ],
+          "explanation": "Page, status, detection, report and PDF routes. Report generation still returns the text if saving fails (save_error). The PDF route only finds analyses belonging to the signed-in doctor.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Upload and patient helpers",
+          "lineRange": [
+            173,
+            189
+          ],
+          "explanation": "get_form_patient checks patient ownership; read_upload returns the bytes. The server sets no upload size limit here."
+        },
+        {
+          "title": "Saving an analysis",
+          "lineRange": [
+            195,
+            238
+          ],
+          "explanation": "Draws boxes on a copy, writes the original and annotated images under uploads/<patient_id>/, then stores linked findings and report."
+        },
+        {
+          "title": "Detection",
+          "lineRange": [
+            244,
+            298
+          ],
+          "explanation": "Inference is serialized with a lock. Only the best box per tooth number is kept, caries labels are normalized, and other findings are filtered per class.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Linking findings to teeth",
+          "lineRange": [
+            303,
+            362
+          ],
+          "explanation": "Overlap is measured as the share of the finding inside a tooth box. Region classes are not tied to a tooth, and existing treatments are separated from conditions.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Formatting helpers and fallback",
+          "lineRange": [
+            365,
+            406
+          ],
+          "explanation": "Builds the existing-work list, conditions table and deterministic paragraphs."
+        },
+        {
+          "title": "LLM guardrails",
+          "lineRange": [
+            409,
+            450
+          ],
+          "explanation": "The Ollama output must have enough lines and no undetected tooth numbers; otherwise templated text is used.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Report assembly and server",
+          "lineRange": [
+            453,
+            486
+          ],
+          "explanation": "Skips the LLM when nothing is detected, appends the disclaimer, and serves with Waitress on port 8080.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "auth.py": {
+      "overview": "Authentication and patient endpoints as a Flask blueprint.",
+      "sections": [
+        {
+          "title": "Secret key and guard",
+          "lineRange": [
+            16,
+            39
+          ],
+          "explanation": "The secret is generated once and stored on disk. login_required returns 401 for API and POST requests.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Account routes",
+          "lineRange": [
+            43,
+            100
+          ],
+          "explanation": "Registration validates name, email and password length; login stores doctor_id in the session. There is no login rate limiting in this file.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Patient routes",
+          "lineRange": [
+            104,
+            120
+          ],
+          "explanation": "Listing and creating patients, always scoped to the signed-in doctor."
+        }
+      ]
+    },
+    "db.py": {
+      "overview": "All SQL lives here, using parameterized queries.",
+      "sections": [
+        {
+          "title": "Connection and schema",
+          "lineRange": [
+            9,
+            20
+          ],
+          "explanation": "DATABASE_URL comes from the environment with a hardcoded local default. init_db runs schema.sql.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Doctors and patients",
+          "lineRange": [
+            24,
+            78
+          ],
+          "explanation": "Passwords are hashed with Werkzeug. get_patient filters by doctor to prevent access to other doctors' patients."
+        },
+        {
+          "title": "Analyses",
+          "lineRange": [
+            82,
+            133
+          ],
+          "explanation": "save_analysis writes image, findings and report in one transaction; get_analysis joins on doctor ownership.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "pdf_report.py": {
+      "overview": "Offline PDF generation with ReportLab.",
+      "sections": [
+        {
+          "title": "Styles",
+          "lineRange": [
+            15,
+            41
+          ],
+          "explanation": "Brand colours, page size and paragraph styles."
+        },
+        {
+          "title": "Text, image and table helpers",
+          "lineRange": [
+            44,
+            87
+          ],
+          "explanation": "Escapes text for ReportLab markup, downscales images and styles tables."
+        },
+        {
+          "title": "Markdown conversion",
+          "lineRange": [
+            90,
+            129
+          ],
+          "explanation": "Handles only the markdown subset the app emits.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Document assembly",
+          "lineRange": [
+            132,
+            184
+          ],
+          "explanation": "Adds header, disclaimer, images, report text, findings table and a footer on each page.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "schema.sql": {
+      "overview": "Five tables forming the chain doctor, patient, image, then findings and reports.",
+      "sections": [
+        {
+          "title": "Doctors and patients",
+          "lineRange": [
+            3,
+            16
+          ],
+          "explanation": "Each patient references a doctor.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Images, findings, reports",
+          "lineRange": [
+            19,
+            43
+          ],
+          "explanation": "Deleting a patient cascades to images, and from images to findings and reports. Files on disk are not removed by the database.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Indexes",
+          "lineRange": [
+            45,
+            47
+          ],
+          "explanation": "Indexes on the foreign keys used for lookups."
+        }
+      ]
+    },
+    "templates/index.html": {
+      "overview": "Single-page workspace with plain JavaScript.",
+      "sections": [
+        {
+          "title": "Layout",
+          "lineRange": [
+            38,
+            106
+          ],
+          "explanation": "Upload, loading and results sections.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Startup and patients",
+          "lineRange": [
+            108,
+            156
+          ],
+          "explanation": "Loads the doctor, service status and patient list.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Upload and analysis",
+          "lineRange": [
+            159,
+            201
+          ],
+          "explanation": "Validates type and size, then calls /detect and /generate_report. It reads data.findings, which the backend does not send.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Results rendering",
+          "lineRange": [
+            204,
+            274
+          ],
+          "explanation": "Because data.findings is never sent, the table falls back to raw boxes and shows a dash for the tooth. Also draws the canvas and renders the markdown subset.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "templates/login.html": {
+      "overview": "Sign-in and registration form.",
+      "sections": [
+        {
+          "title": "Form",
+          "lineRange": [
+            21,
+            43
+          ],
+          "explanation": "One form that toggles between sign-in and account creation.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Submit logic",
+          "lineRange": [
+            45,
+            82
+          ],
+          "explanation": "Client-side checks, then JSON to /api/login or /api/register; the server validates again.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "static/dentai.css": {
+      "overview": "Shared look for both pages.",
+      "sections": [
+        {
+          "title": "Base and components",
+          "lineRange": [
+            2,
+            20
+          ],
+          "explanation": "Colour variables, cards, fields, buttons and logo.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Status notch and accessibility",
+          "lineRange": [
+            23,
+            29
+          ],
+          "explanation": "Status pill, responsive placement and reduced-motion support."
+        }
+      ]
+    },
+    "requirements.txt": {
+      "overview": "Python dependencies without pinned versions, so installs may differ over time.",
+      "sections": []
+    },
+    ".ua/config.json": {
+      "overview": "Understand-Anything settings for this project (output language).",
+      "sections": []
+    }
+  }
+}

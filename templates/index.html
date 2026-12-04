@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace · DentAI</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo-mark.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='dentai.css') }}" />
+  <style>
+    nav { height:56px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    nav div { display:flex; align-items:center; gap:14px; }
+    main { max-width:900px; margin:0 auto; padding:48px 20px 80px; }
+    .center { text-align:center; margin-bottom:28px; }
+    .center h1 { font-size:32px; letter-spacing:-.02em; }
+    .badge { display:inline-block; margin-top:12px; padding:3px 12px; border-radius:999px; background:var(--soft); color:#4F634D; font-size:12px; }
+    .drop { display:flex; flex-direction:column; align-items:center; gap:8px; padding:50px 20px; border:1.5px dashed #D3D0C5; border-radius:16px; text-align:center; cursor:pointer; }
+    .drop.over { border-color:var(--sage); background:var(--soft); }
+    .frame { background:#1B1C1A; border-radius:14px; display:grid; place-items:center; margin:14px 0; }
+    .frame img, .frame canvas { max-width:100%; max-height:60vh; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .steps { list-style:none; padding:0; margin:20px 0 0; }
+    .steps li { padding:6px 0; color:var(--muted); }
+    .steps li.active { color:var(--ink); font-weight:600; }
+    .steps li.done::before { content:"✓ "; color:var(--sage); }
+    .seg button { height:32px; padding:0 16px; border:0; border-radius:9px; background:none; cursor:pointer; }
+    .seg button.on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+    .seg { display:inline-flex; padding:4px; background:var(--bg); border-radius:12px; }
+    .box { margin-bottom:20px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+    th { font-size:12px; color:var(--muted); font-weight:500; }
+    .report h3 { margin:16px 0 6px; font-size:16px; } .report h4 { margin:12px 0 4px; font-size:14px; color:#4F634D; }
+    .report { overflow-x:auto; }
+    .disclaimer { margin-top:16px; padding:12px; border-radius:12px; background:var(--bg); }
+  </style>
+</head>
+<body>
+  <nav>
+    <div><a class="logo" href="/"><img src="{{ url_for('static', filename='logo-mark.svg') }}" width="28" height="28" alt="" />Dent<span>AI</span></a><span class="muted">Workspace</span></div>
+    <div><span class="muted" id="svc">Checking…</span><span id="doctor"></span><button class="btn" id="logout" style="height:34px">Log out</button></div>
+  </nav>
+  <div class="notch" id="notch"><i></i>DentAI · <span id="notchText">Ready</span></div>
+
+  <main>
+    <!-- 1. UPLOAD -->
+    <section id="upload">
+      <div class="center">
+        <h1>Let’s take a closer look.</h1>
+        <p class="muted">Upload a panoramic dental X-ray to detect potential abnormalities and generate an AI-assisted report.</p>
+        <span class="badge" id="badge" hidden>Local AI · Privacy-focused</span>
+      </div>
+      <div class="card">
+        <label class="muted" for="patient">Patient</label>
+        <select class="field" id="patient"></select>
+        <input class="field" id="newPatient" placeholder="New patient full name, then press Enter" hidden style="margin-top:8px" />
+        <p class="error" id="err" role="alert"></p>
+
+        <label class="drop" id="drop" style="margin-top:16px">
+          <h2>Upload panoramic X-ray</h2>
+          <p class="muted">Drag and drop your image here, or browse files.</p>
+          <span class="btn primary">Choose image</span>
+          <span class="muted">PNG, JPG or JPEG · up to 15 MB</span>
+          <input id="file" type="file" accept="image/png,image/jpeg" hidden />
+        </label>
+
+        <div id="preview" hidden>
+          <div class="frame"><img id="previewImg" alt="Selected X-ray" /></div>
+          <div class="row">
+            <span><b id="fileName"></b> <span class="muted" id="fileSize"></span></span>
+            <span><button class="btn" id="remove">Remove image</button> <button class="btn primary" id="analyze" disabled>Analyze X-ray</button></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LOADING -->
+    <section id="loading" hidden>
+      <div class="card" style="max-width:440px;margin:40px auto">
+        <h2>Analyzing your X-ray</h2>
+        <p class="muted">This can take a minute while the report is written.</p>
+        <ol class="steps" id="steps">
+          <li>Preparing X-ray image</li><li>Detecting dental abnormalities</li>
+          <li>Generating clinical-style report</li><li>Preparing results</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. RESULTS -->
+    <section id="results" hidden>
+      <div class="row box">
+        <div><h1>Results</h1><p class="muted" id="meta"></p></div>
+        <button class="btn" id="again">Analyze another image</button>
+      </div>
+      <div class="card box">
+        <div class="seg"><button id="vOrig">Original</button><button id="vAnn" class="on">Annotated</button></div>
+        <div class="frame"><canvas id="canvas"></canvas></div>
+      </div>
+      <div class="card box"><h2>Detections</h2><div id="table"></div></div>
+      <div class="card box">
+        <h2>Clinical Summary</h2>
+        <div class="report" id="report"></div>
+        <p class="disclaimer muted">This report is AI-generated and is intended for decision support and educational purposes. It is not a definitive diagnosis. All findings and treatment options must be reviewed by a qualified dental professional.</p>
+        <p style="margin-top:14px"><button class="btn" id="copy">Copy report</button> <a class="btn" id="pdf" hidden>Download PDF</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const MAX_MB = 15;
+    let file, img, patientId, boxes = [], findings = [], reportMd = "", showBoxes = true;
+
+    const show = (name) => ["upload", "loading", "results"].forEach((s) => ($(s).hidden = s !== name));
+    const notch = (cls, text) => { $("notch").className = "notch " + cls; $("notchText").textContent = text; };
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const isTooth = (label) => /^\d+$/.test(label);       // tooth-number boxes have digit-only labels
+    const toLogin = () => (location.href = "/login");
+
+    // ---------- Page start: doctor, service status, patients ----------
+    async function init() {
+      const me = await fetch("/api/me");
+      if (!me.ok) return toLogin();
+      $("doctor").textContent = (await me.json()).name;
+
+      try {
+        const s = await (await fetch("/api/status")).json();
+        $("svc").textContent = s.report_model ? "● AI service available" : "● Report model offline";
+        $("badge").hidden = !(s.local && s.report_model);   // only claim "local" when it really is
+      } catch { $("svc").textContent = "● AI service unavailable"; }
+      loadPatients();
+    }
+    $("logout").onclick = async () => { await fetch("/api/logout", { method: "POST" }); toLogin(); };
+
+    async function loadPatients(selectId) {
+      const list = await (await fetch("/api/patients")).json();
+      $("patient").innerHTML = '<option value="">Select a patient…</option>' +
+        list.map((p) => `<option value="${p.patient_id}">${esc(p.name)} (ID ${p.patient_id})</option>`).join("") +
+        '<option value="new">+ Add new patient</option>';
+      if (selectId) $("patient").value = selectId;
+      pickPatient();
+    }
+    function pickPatient() {
+      const v = $("patient").value;
+      $("newPatient").hidden = v !== "new";
+      patientId = v && v !== "new" ? v : null;
+      $("analyze").disabled = !(file && patientId);
+    }
+    $("patient").onchange = pickPatient;
+    $("newPatient").onkeydown = async (e) => {
+      if (e.key !== "Enter" || !$("newPatient").value.trim()) return;
+      const res = await fetch("/api/patients", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: $("newPatient").value.trim() }) });
+      const data = await res.json();
+      $("newPatient").value = "";
+      loadPatients(data.patient_id);
+    };
+
+    // ---------- Choosing an image (click or drag & drop) ----------
+    function pick(f) {
+      $("err").textContent = "";
+      if (!["image/png", "image/jpeg"].includes(f.type)) return ($("err").textContent = "Please choose a PNG or JPG image.");
+      if (f.size > MAX_MB * 1048576) return ($("err").textContent = `File is too large (limit ${MAX_MB} MB).`);
+      file = f;
+      $("previewImg").src = URL.createObjectURL(f);
+      $("fileName").textContent = f.name;
+      $("fileSize").textContent = (f.size / 1048576).toFixed(1) + " MB";
+      $("drop").hidden = true; $("preview").hidden = false;
+      pickPatient();
+    }
+    $("file").onchange = () => $("file").files[0] && pick($("file").files[0]);
+    $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+    $("drop").ondragleave = () => $("drop").classList.remove("over");
+    $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); e.dataTransfer.files[0] && pick(e.dataTransfer.files[0]); };
+    $("remove").onclick = () => { file = null; $("file").value = ""; $("preview").hidden = true; $("drop").hidden = false; pickPatient(); };
+
+    // ---------- Analysis: two real requests = two real loading steps ----------
+    function step(n) { [...$("steps").children].forEach((li, i) => (li.className = i + 1 < n ? "done" : i + 1 === n ? "active" : "")); }
+
+    $("analyze").onclick = async () => {
+      show("loading"); notch("busy", "Analyzing"); step(1);
+      try {
+        img = new Image(); img.src = $("previewImg").src; await img.decode();
+        const fd = new FormData();
+        fd.append("image_file", file); fd.append("patient_id", patientId);
+
+        step(2);
+        const d = await fetch("/detect", { method: "POST", body: fd });
+        if (d.status === 401) return toLogin();
+        boxes = await d.json();
+
+        step(3);
+        const r = await fetch("/generate_report", { method: "POST", body: fd });
+        const data = await r.json();
+        reportMd = r.ok ? data.report : "";
+        findings = data.findings || [];
+        showResults(r.ok ? "" : data.error || "The report could not be generated.", data.image_id);
+      } catch (e) {
+        show("upload"); notch("fail", "Failed");
+        $("err").textContent = "The analysis could not be completed. Check the server and try again.";
+      }
+    };
+
+    // ---------- Results ----------
+    function showResults(reportError, imageId) {
+      step(4);
+      const found = boxes.filter((b) => !isTooth(b[4]));
+      $("meta").textContent = `${found.length} detection${found.length === 1 ? "" : "s"}`;
+      // Prefer the backend's findings (they carry the tooth number); fall back to raw boxes
+      const rows = findings.length ? findings : found.map((b) => ({ tooth: "—", finding: b[4], confidence: b[5] }));
+      $("table").innerHTML = rows.length
+        ? "<table><tr><th>Tooth</th><th>Finding</th><th>Confidence</th></tr>" + rows.map((r) =>
+            `<tr><td>${r.tooth === "region-level" ? "Region" : esc(r.tooth)}</td><td>${esc(r.finding)}</td><td>${r.confidence}%</td></tr>`).join("") + "</table>"
+        : '<p class="muted">Nothing was detected in this image.</p>';
+
+      // The backend appends its own disclaimer after a final "---"; the page shows one below the report
+      const cut = reportMd.lastIndexOf("\n---");
+      $("report").innerHTML = reportError ? `<p class="error">${esc(reportError)}</p>` : markdown(cut > 0 ? reportMd.slice(0, cut) : reportMd);
+      $("copy").hidden = !reportMd;
+      $("pdf").hidden = !imageId;
+      if (imageId) $("pdf").href = `/api/analyses/${imageId}/pdf`;
+
+      showBoxes = true; $("vAnn").className = "on"; $("vOrig").className = "";
+      draw(); show("results"); notch("", "Complete");
+    }
+
+    // Draw the X-ray on a canvas; add the model's boxes when "Annotated" is selected
+    function draw() {
+      const c = $("canvas"), ctx = c.getContext("2d");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      ctx.drawImage(img, 0, 0);
+      if (!showBoxes) return;
+      const size = Math.max(14, Math.round(c.width / 80));
+      ctx.font = `600 ${size}px sans-serif`; ctx.lineWidth = Math.max(2, c.width / 360);
+      boxes.filter((b) => !isTooth(b[4])).forEach(([x1, y1, x2, y2, label, conf]) => {
+        const text = `${label} ${conf}%`, w = ctx.measureText(text).width + size;
+        ctx.strokeStyle = ctx.fillStyle = "#F0B64D";
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        ctx.fillRect(x1, y1 - size * 1.6, w, size * 1.6);
+        ctx.fillStyle = "#1B1C1A"; ctx.fillText(text, x1 + size / 2, y1 - size * 0.4);
+      });
+    }
+    $("vOrig").onclick = () => { showBoxes = false; $("vOrig").className = "on"; $("vAnn").className = ""; draw(); };
+    $("vAnn").onclick = () => { showBoxes = true; $("vAnn").className = "on"; $("vOrig").className = ""; draw(); };
+
+    // Tiny markdown renderer for what the backend emits: ## / ### headings, paragraphs, - bullets, | tables
+    function markdown(md) {
+      const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      let html = "", rows = [];
+      const flush = () => {
+        if (!rows.length) return;
+        html += "<table>" + rows.map((r, i) => "<tr>" + r.map((c) => `<${i ? "td" : "th"}>${inline(c)}</${i ? "td" : "th"}>`).join("") + "</tr>").join("") + "</table>";
+        rows = [];
+      };
+      for (const raw of md.split("\n")) {
+        const line = raw.trim();
+        if (line.startsWith("|")) {
+          const cells = line.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+          if (!cells.every((c) => /^:?-+:?$/.test(c))) rows.push(cells);   // skip the |---| row
+          continue;
+        }
+        flush();
+        if (line.startsWith("### ")) html += `<h4>${inline(line.slice(4))}</h4>`;
+        else if (line.startsWith("## ")) html += `<h3>${inline(line.slice(3))}</h3>`;
+        else if (line.startsWith("- ")) html += `<p>• ${inline(line.slice(2))}</p>`;
+        else if (line && line !== "---") html += `<p>${inline(line)}</p>`;
+      }
+      flush();
+      return html;
+    }
+
+    $("copy").onclick = async () => { await navigator.clipboard.writeText(reportMd); $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy report"), 1500); };
+    $("again").onclick = () => { $("remove").click(); show("upload"); notch("", "Ready"); };
+
+    init();
+  </script>
+</body>
+</html>

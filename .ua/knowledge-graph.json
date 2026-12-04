@@ -1,0 +1,2562 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "DentAI",
+    "languages": [
+      "css",
+      "html",
+      "json",
+      "python",
+      "sql",
+      "txt"
+    ],
+    "frameworks": [
+      "Flask"
+    ],
+    "description": "Flask web app that analyzes dental X-rays with YOLO models and produces PDF reports for doctors.",
+    "analyzedAt": "2026-11-28T13:26:07.357Z",
+    "gitCommitHash": "no-git"
+  },
+  "nodes": [
+    {
+      "id": "file:app.py",
+      "type": "file",
+      "name": "app.py",
+      "filePath": "app.py",
+      "summary": "Flask entry point: serves the workspace page, runs three YOLO detectors on uploaded X-rays, links findings to teeth, writes the report with a local Ollama LLM, and saves results.",
+      "tags": [
+        "entry-point",
+        "api-handler",
+        "ai-inference",
+        "report-generation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:auth.py",
+      "type": "file",
+      "name": "auth.py",
+      "filePath": "auth.py",
+      "summary": "Flask blueprint for doctor registration, login, logout and per-doctor patient management, plus the session secret and login guard.",
+      "tags": [
+        "authentication",
+        "api-handler",
+        "session",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:db.py",
+      "type": "file",
+      "name": "db.py",
+      "filePath": "db.py",
+      "summary": "PostgreSQL data access through psycopg for doctors, patients and saved analyses, scoped by doctor where records are read.",
+      "tags": [
+        "database",
+        "data-access",
+        "postgresql",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:pdf_report.py",
+      "type": "file",
+      "name": "pdf_report.py",
+      "filePath": "pdf_report.py",
+      "summary": "Builds the downloadable PDF report with ReportLab, converting the simple markdown report, X-ray images and findings into a document.",
+      "tags": [
+        "pdf-generation",
+        "reportlab",
+        "serialization",
+        "report-generation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:templates/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "templates/index.html",
+      "summary": "Doctor workspace page: pick a patient, upload an X-ray, run analysis, view annotated detections and the report, and download the PDF.",
+      "tags": [
+        "user-interface",
+        "workspace",
+        "javascript",
+        "upload"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:templates/login.html",
+      "type": "file",
+      "name": "login.html",
+      "filePath": "templates/login.html",
+      "summary": "Sign-in and account creation page that posts JSON to the auth API with basic client-side validation.",
+      "tags": [
+        "user-interface",
+        "authentication",
+        "javascript",
+        "form"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:static/dentai.css",
+      "type": "file",
+      "name": "dentai.css",
+      "filePath": "static/dentai.css",
+      "summary": "Shared styles for the login and workspace pages: colour variables, cards, buttons, form fields and the status notch.",
+      "tags": [
+        "stylesheet",
+        "design-tokens",
+        "user-interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "requirements.txt",
+      "summary": "Unpinned Python dependencies: Flask, Waitress, Ultralytics, Pillow, requests, ReportLab and psycopg.",
+      "tags": [
+        "dependencies",
+        "configuration",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.ua/config.json",
+      "type": "config",
+      "name": "config.json",
+      "filePath": ".ua/config.json",
+      "summary": "Understand-Anything settings for this project (output language).",
+      "tags": [
+        "configuration",
+        "tooling",
+        "language"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app.py:root",
+      "type": "function",
+      "name": "root",
+      "filePath": "app.py",
+      "summary": "Serves the workspace page, redirecting to login when no doctor is signed in.",
+      "tags": [
+        "route",
+        "page"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        95,
+        98
+      ]
+    },
+    {
+      "id": "function:app.py:status",
+      "type": "function",
+      "name": "status",
+      "filePath": "app.py",
+      "summary": "Reports whether the configured Ollama report model is available.",
+      "tags": [
+        "route",
+        "health-check",
+        "llm"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        102,
+        110
+      ]
+    },
+    {
+      "id": "function:app.py:detect_objects",
+      "type": "function",
+      "name": "detect_objects",
+      "filePath": "app.py",
+      "summary": "POST /detect: returns all detection boxes for an upload, or an empty list on error.",
+      "tags": [
+        "route",
+        "detection",
+        "api-handler"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        115,
+        124
+      ]
+    },
+    {
+      "id": "function:app.py:generate_report_route",
+      "type": "function",
+      "name": "generate_report_route",
+      "filePath": "app.py",
+      "summary": "POST /generate_report: checks the patient, detects, writes the report and saves it without hiding the report if saving fails.",
+      "tags": [
+        "route",
+        "report-generation",
+        "api-handler"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        129,
+        151
+      ]
+    },
+    {
+      "id": "function:app.py:analysis_pdf",
+      "type": "function",
+      "name": "analysis_pdf",
+      "filePath": "app.py",
+      "summary": "Builds or rebuilds the PDF of a saved analysis owned by the doctor and sends it as a download.",
+      "tags": [
+        "route",
+        "pdf",
+        "download"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        156,
+        170
+      ]
+    },
+    {
+      "id": "function:app.py:get_form_patient",
+      "type": "function",
+      "name": "get_form_patient",
+      "filePath": "app.py",
+      "summary": "Returns the submitted patient only if it belongs to the logged-in doctor.",
+      "tags": [
+        "validation",
+        "authorization",
+        "patient"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        173,
+        179
+      ]
+    },
+    {
+      "id": "function:app.py:read_upload",
+      "type": "function",
+      "name": "read_upload",
+      "filePath": "app.py",
+      "summary": "Returns the uploaded image bytes, or None if no file was sent.",
+      "tags": [
+        "upload",
+        "validation",
+        "request"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        182,
+        189
+      ]
+    },
+    {
+      "id": "function:app.py:draw_annotated",
+      "type": "function",
+      "name": "draw_annotated",
+      "filePath": "app.py",
+      "summary": "Draws detection boxes and labels on a copy of the X-ray.",
+      "tags": [
+        "image-processing",
+        "annotation",
+        "pillow"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        198,
+        217
+      ]
+    },
+    {
+      "id": "function:app.py:save_analysis_files",
+      "type": "function",
+      "name": "save_analysis_files",
+      "filePath": "app.py",
+      "summary": "Writes original and annotated images to disk and stores linked findings and report in the database.",
+      "tags": [
+        "persistence",
+        "storage",
+        "report-generation"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        220,
+        238
+      ]
+    },
+    {
+      "id": "function:app.py:run_detector",
+      "type": "function",
+      "name": "run_detector",
+      "filePath": "app.py",
+      "summary": "Runs one YOLO model under a lock and returns boxes with class name and confidence percent.",
+      "tags": [
+        "ai-inference",
+        "yolo",
+        "thread-safety"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        244,
+        263
+      ]
+    },
+    {
+      "id": "function:app.py:get_detections",
+      "type": "function",
+      "name": "get_detections",
+      "filePath": "app.py",
+      "summary": "Runs tooth numbering, caries and findings models, applies thresholds and caches results by image hash.",
+      "tags": [
+        "ai-inference",
+        "detection",
+        "caching"
+      ],
+      "complexity": "moderate",
+      "lineRange": [
+        266,
+        298
+      ]
+    },
+    {
+      "id": "function:app.py:compute_overlap",
+      "type": "function",
+      "name": "compute_overlap",
+      "filePath": "app.py",
+      "summary": "Fraction of a finding box that lies inside a tooth box.",
+      "tags": [
+        "geometry",
+        "utility",
+        "detection"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        303,
+        313
+      ]
+    },
+    {
+      "id": "function:app.py:link_findings_to_teeth",
+      "type": "function",
+      "name": "link_findings_to_teeth",
+      "filePath": "app.py",
+      "summary": "Assigns each finding to the best-overlapping tooth, or marks it region-level or unspecified.",
+      "tags": [
+        "geometry",
+        "post-processing",
+        "detection"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        316,
+        337
+      ]
+    },
+    {
+      "id": "function:app.py:tooth_sort_key",
+      "type": "function",
+      "name": "tooth_sort_key",
+      "filePath": "app.py",
+      "summary": "Sorts numeric tooth numbers before non-numeric labels.",
+      "tags": [
+        "utility",
+        "sorting",
+        "teeth"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        340,
+        341
+      ]
+    },
+    {
+      "id": "function:app.py:dedupe_findings",
+      "type": "function",
+      "name": "dedupe_findings",
+      "filePath": "app.py",
+      "summary": "Keeps the highest-confidence finding per tooth and finding type.",
+      "tags": [
+        "post-processing",
+        "deduplication",
+        "detection"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        344,
+        353
+      ]
+    },
+    {
+      "id": "function:app.py:split_findings",
+      "type": "function",
+      "name": "split_findings",
+      "filePath": "app.py",
+      "summary": "Separates possible conditions from existing dental treatments.",
+      "tags": [
+        "post-processing",
+        "classification",
+        "report-generation"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        356,
+        362
+      ]
+    },
+    {
+      "id": "function:app.py:existing_text",
+      "type": "function",
+      "name": "existing_text",
+      "filePath": "app.py",
+      "summary": "Formats the list of existing dental work for the report.",
+      "tags": [
+        "formatting",
+        "report-generation",
+        "teeth"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        365,
+        378
+      ]
+    },
+    {
+      "id": "function:app.py:conditions_table",
+      "type": "function",
+      "name": "conditions_table",
+      "filePath": "app.py",
+      "summary": "Builds the markdown table of conditions with fixed suggested actions.",
+      "tags": [
+        "formatting",
+        "report-generation",
+        "table"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        381,
+        388
+      ]
+    },
+    {
+      "id": "function:app.py:location_text",
+      "type": "function",
+      "name": "location_text",
+      "filePath": "app.py",
+      "summary": "Describes a finding location in plain words.",
+      "tags": [
+        "formatting",
+        "utility",
+        "teeth"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        391,
+        395
+      ]
+    },
+    {
+      "id": "function:app.py:fallback_paragraphs",
+      "type": "function",
+      "name": "fallback_paragraphs",
+      "filePath": "app.py",
+      "summary": "Deterministic explanation text used when the LLM output is unusable.",
+      "tags": [
+        "fallback",
+        "report-generation",
+        "safety"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        398,
+        406
+      ]
+    },
+    {
+      "id": "function:app.py:llm_output_is_valid",
+      "type": "function",
+      "name": "llm_output_is_valid",
+      "filePath": "app.py",
+      "summary": "Rejects LLM text that is too short or mentions tooth numbers that were not detected.",
+      "tags": [
+        "validation",
+        "llm",
+        "safety"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        409,
+        419
+      ]
+    },
+    {
+      "id": "function:app.py:conditions_paragraphs",
+      "type": "function",
+      "name": "conditions_paragraphs",
+      "filePath": "app.py",
+      "summary": "Asks the local Ollama model to explain the findings and falls back to templated text.",
+      "tags": [
+        "llm",
+        "report-generation",
+        "fallback"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        422,
+        450
+      ]
+    },
+    {
+      "id": "function:app.py:generate_report",
+      "type": "function",
+      "name": "generate_report",
+      "filePath": "app.py",
+      "summary": "Assembles the full markdown report with introduction, findings, conclusion and disclaimer.",
+      "tags": [
+        "report-generation",
+        "orchestration",
+        "markdown"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        453,
+        482
+      ]
+    },
+    {
+      "id": "function:auth.py:load_secret_key",
+      "type": "function",
+      "name": "load_secret_key",
+      "filePath": "auth.py",
+      "summary": "Reads the session secret from disk, creating it on first run.",
+      "tags": [
+        "security",
+        "session",
+        "secrets"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "function:auth.py:login_required",
+      "type": "function",
+      "name": "login_required",
+      "filePath": "auth.py",
+      "summary": "Decorator returning 401 for API or POST requests and redirecting pages when not signed in.",
+      "tags": [
+        "middleware",
+        "authentication",
+        "decorator"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        27,
+        35
+      ]
+    },
+    {
+      "id": "function:auth.py:doctor_json",
+      "type": "function",
+      "name": "doctor_json",
+      "filePath": "auth.py",
+      "summary": "Shapes a doctor row into the public JSON fields.",
+      "tags": [
+        "serialization",
+        "doctor",
+        "utility"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        38,
+        39
+      ]
+    },
+    {
+      "id": "function:auth.py:login_page",
+      "type": "function",
+      "name": "login_page",
+      "filePath": "auth.py",
+      "summary": "Serves the login page, redirecting signed-in doctors home.",
+      "tags": [
+        "route",
+        "page",
+        "authentication"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        44,
+        47
+      ]
+    },
+    {
+      "id": "function:auth.py:register",
+      "type": "function",
+      "name": "register",
+      "filePath": "auth.py",
+      "summary": "Validates input, creates a doctor account and starts a session.",
+      "tags": [
+        "route",
+        "registration",
+        "validation"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        52,
+        70
+      ]
+    },
+    {
+      "id": "function:auth.py:login",
+      "type": "function",
+      "name": "login",
+      "filePath": "auth.py",
+      "summary": "Checks credentials and starts a session.",
+      "tags": [
+        "route",
+        "authentication",
+        "session"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        74,
+        84
+      ]
+    },
+    {
+      "id": "function:auth.py:logout",
+      "type": "function",
+      "name": "logout",
+      "filePath": "auth.py",
+      "summary": "Clears the session.",
+      "tags": [
+        "route",
+        "authentication",
+        "session"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        88,
+        90
+      ]
+    },
+    {
+      "id": "function:auth.py:me",
+      "type": "function",
+      "name": "me",
+      "filePath": "auth.py",
+      "summary": "Returns the current doctor, clearing stale sessions.",
+      "tags": [
+        "route",
+        "session",
+        "doctor"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        95,
+        100
+      ]
+    },
+    {
+      "id": "function:auth.py:patients_list",
+      "type": "function",
+      "name": "patients_list",
+      "filePath": "auth.py",
+      "summary": "Lists the signed-in doctor's patients.",
+      "tags": [
+        "route",
+        "patient",
+        "api-handler"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        106,
+        108
+      ]
+    },
+    {
+      "id": "function:auth.py:patients_add",
+      "type": "function",
+      "name": "patients_add",
+      "filePath": "auth.py",
+      "summary": "Creates a patient for the signed-in doctor.",
+      "tags": [
+        "route",
+        "patient",
+        "api-handler"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        113,
+        119
+      ]
+    },
+    {
+      "id": "function:db.py:get_conn",
+      "type": "function",
+      "name": "get_conn",
+      "filePath": "db.py",
+      "summary": "Opens a psycopg connection returning dict rows.",
+      "tags": [
+        "database",
+        "connection",
+        "utility"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        13,
+        15
+      ]
+    },
+    {
+      "id": "function:db.py:init_db",
+      "type": "function",
+      "name": "init_db",
+      "filePath": "db.py",
+      "summary": "Applies schema.sql at startup.",
+      "tags": [
+        "database",
+        "schema",
+        "initialization"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        18,
+        20
+      ]
+    },
+    {
+      "id": "function:db.py:create_doctor",
+      "type": "function",
+      "name": "create_doctor",
+      "filePath": "db.py",
+      "summary": "Inserts a doctor with a hashed password, returning None for a duplicate email.",
+      "tags": [
+        "database",
+        "doctor",
+        "security"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        24,
+        35
+      ]
+    },
+    {
+      "id": "function:db.py:check_login",
+      "type": "function",
+      "name": "check_login",
+      "filePath": "db.py",
+      "summary": "Returns the doctor row when the email and password match.",
+      "tags": [
+        "database",
+        "authentication",
+        "security"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        38,
+        44
+      ]
+    },
+    {
+      "id": "function:db.py:get_doctor",
+      "type": "function",
+      "name": "get_doctor",
+      "filePath": "db.py",
+      "summary": "Fetches a doctor's public fields.",
+      "tags": [
+        "database",
+        "doctor",
+        "query"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        47,
+        51
+      ]
+    },
+    {
+      "id": "function:db.py:create_patient",
+      "type": "function",
+      "name": "create_patient",
+      "filePath": "db.py",
+      "summary": "Inserts a patient for a doctor.",
+      "tags": [
+        "database",
+        "patient",
+        "insert"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        55,
+        61
+      ]
+    },
+    {
+      "id": "function:db.py:list_patients",
+      "type": "function",
+      "name": "list_patients",
+      "filePath": "db.py",
+      "summary": "Lists a doctor's patients, newest first.",
+      "tags": [
+        "database",
+        "patient",
+        "query"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        64,
+        69
+      ]
+    },
+    {
+      "id": "function:db.py:get_patient",
+      "type": "function",
+      "name": "get_patient",
+      "filePath": "db.py",
+      "summary": "Fetches a patient only if owned by the doctor.",
+      "tags": [
+        "database",
+        "patient",
+        "authorization"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        72,
+        78
+      ]
+    },
+    {
+      "id": "function:db.py:save_analysis",
+      "type": "function",
+      "name": "save_analysis",
+      "filePath": "db.py",
+      "summary": "Stores an image, its findings and report in one transaction.",
+      "tags": [
+        "database",
+        "transaction",
+        "persistence"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        82,
+        107
+      ]
+    },
+    {
+      "id": "function:db.py:get_analysis",
+      "type": "function",
+      "name": "get_analysis",
+      "filePath": "db.py",
+      "summary": "Loads image, findings and latest report, restricted to the doctor's patients.",
+      "tags": [
+        "database",
+        "query",
+        "authorization"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        110,
+        128
+      ]
+    },
+    {
+      "id": "function:db.py:set_report_pdf",
+      "type": "function",
+      "name": "set_report_pdf",
+      "filePath": "db.py",
+      "summary": "Records the generated PDF path on the report rows.",
+      "tags": [
+        "database",
+        "report",
+        "update"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        131,
+        133
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_clean",
+      "type": "function",
+      "name": "_clean",
+      "filePath": "pdf_report.py",
+      "summary": "Strips characters the PDF fonts cannot draw and XML-escapes text.",
+      "tags": [
+        "sanitization",
+        "pdf",
+        "utility"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        44,
+        48
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_inline",
+      "type": "function",
+      "name": "_inline",
+      "filePath": "pdf_report.py",
+      "summary": "Converts bold markdown into ReportLab markup.",
+      "tags": [
+        "formatting",
+        "markdown",
+        "utility"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        51,
+        53
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_image",
+      "type": "function",
+      "name": "_image",
+      "filePath": "pdf_report.py",
+      "summary": "Downscales an image and keeps it together with its caption.",
+      "tags": [
+        "image-processing",
+        "pdf",
+        "layout"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        56,
+        71
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_table",
+      "type": "function",
+      "name": "_table",
+      "filePath": "pdf_report.py",
+      "summary": "Creates a styled ReportLab table.",
+      "tags": [
+        "pdf",
+        "table",
+        "layout"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        74,
+        87
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_markdown_to_flowables",
+      "type": "function",
+      "name": "_markdown_to_flowables",
+      "filePath": "pdf_report.py",
+      "summary": "Parses the report's simple markdown into ReportLab flowables.",
+      "tags": [
+        "parser",
+        "markdown",
+        "pdf"
+      ],
+      "complexity": "moderate",
+      "lineRange": [
+        90,
+        129
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_tooth_key",
+      "type": "function",
+      "name": "_tooth_key",
+      "filePath": "pdf_report.py",
+      "summary": "Sorts findings by tooth number.",
+      "tags": [
+        "utility",
+        "sorting",
+        "teeth"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        132,
+        134
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:_footer",
+      "type": "function",
+      "name": "_footer",
+      "filePath": "pdf_report.py",
+      "summary": "Draws the disclaimer and page number on each page.",
+      "tags": [
+        "pdf",
+        "layout",
+        "footer"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        137,
+        147
+      ]
+    },
+    {
+      "id": "function:pdf_report.py:build_pdf",
+      "type": "function",
+      "name": "build_pdf",
+      "filePath": "pdf_report.py",
+      "summary": "Composes and writes the complete report PDF from saved analysis data.",
+      "tags": [
+        "pdf-generation",
+        "report-generation",
+        "orchestration"
+      ],
+      "complexity": "moderate",
+      "lineRange": [
+        150,
+        184
+      ]
+    },
+    {
+      "id": "table:schema.sql:doctors",
+      "type": "table",
+      "name": "doctors",
+      "filePath": "schema.sql",
+      "summary": "Doctor accounts with unique email and password hash.",
+      "tags": [
+        "database",
+        "schema-definition",
+        "postgresql"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        3,
+        9
+      ]
+    },
+    {
+      "id": "table:schema.sql:patients",
+      "type": "table",
+      "name": "patients",
+      "filePath": "schema.sql",
+      "summary": "Patients, each owned by one doctor.",
+      "tags": [
+        "database",
+        "schema-definition",
+        "postgresql"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        11,
+        16
+      ]
+    },
+    {
+      "id": "table:schema.sql:images",
+      "type": "table",
+      "name": "images",
+      "filePath": "schema.sql",
+      "summary": "One row per analyzed X-ray with file paths on disk.",
+      "tags": [
+        "database",
+        "schema-definition",
+        "postgresql"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        19,
+        25
+      ]
+    },
+    {
+      "id": "table:schema.sql:ai_findings",
+      "type": "table",
+      "name": "ai_findings",
+      "filePath": "schema.sql",
+      "summary": "Detected findings per image with tooth number, confidence and bounding box.",
+      "tags": [
+        "database",
+        "schema-definition",
+        "postgresql"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        28,
+        35
+      ]
+    },
+    {
+      "id": "table:schema.sql:reports",
+      "type": "table",
+      "name": "reports",
+      "filePath": "schema.sql",
+      "summary": "Markdown report text and PDF path per image.",
+      "tags": [
+        "database",
+        "schema-definition",
+        "postgresql"
+      ],
+      "complexity": "simple",
+      "lineRange": [
+        37,
+        43
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:root",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:root",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:status",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:status",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:detect_objects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:detect_objects",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:generate_report_route",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:generate_report_route",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:analysis_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:analysis_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:get_form_patient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:get_form_patient",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:read_upload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:read_upload",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:draw_annotated",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:draw_annotated",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:save_analysis_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:save_analysis_files",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:run_detector",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:run_detector",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:get_detections",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:get_detections",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:compute_overlap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:compute_overlap",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:link_findings_to_teeth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:link_findings_to_teeth",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:tooth_sort_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:tooth_sort_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:dedupe_findings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:dedupe_findings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:split_findings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:split_findings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:existing_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:existing_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:conditions_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:conditions_table",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:location_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:location_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:fallback_paragraphs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:fallback_paragraphs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:llm_output_is_valid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:llm_output_is_valid",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:conditions_paragraphs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:conditions_paragraphs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:generate_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:generate_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:load_secret_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:load_secret_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login_required",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login_required",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:doctor_json",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:doctor_json",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login_page",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login_page",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:register",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:register",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:login",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:logout",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:logout",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:me",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:me",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:patients_list",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:patients_list",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:patients_add",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:auth.py",
+      "target": "function:auth.py:patients_add",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_conn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_conn",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:init_db",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:init_db",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:create_doctor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:create_doctor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:check_login",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:check_login",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_doctor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_doctor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:create_patient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:create_patient",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:list_patients",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:list_patients",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_patient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_patient",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:save_analysis",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:save_analysis",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_analysis",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:get_analysis",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:set_report_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:db.py",
+      "target": "function:db.py:set_report_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_clean",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_clean",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_inline",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_inline",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_image",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_image",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_table",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_markdown_to_flowables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_markdown_to_flowables",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_tooth_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_tooth_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_footer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:_footer",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:build_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pdf_report.py",
+      "target": "function:pdf_report.py:build_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:detect_objects",
+      "target": "function:app.py:read_upload",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:detect_objects",
+      "target": "function:app.py:get_detections",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report_route",
+      "target": "function:app.py:read_upload",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report_route",
+      "target": "function:app.py:get_form_patient",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report_route",
+      "target": "function:app.py:get_detections",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report_route",
+      "target": "function:app.py:generate_report",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report_route",
+      "target": "function:app.py:save_analysis_files",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:analysis_pdf",
+      "target": "function:db.py:get_analysis",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:analysis_pdf",
+      "target": "function:db.py:get_doctor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:analysis_pdf",
+      "target": "function:pdf_report.py:build_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:analysis_pdf",
+      "target": "function:db.py:set_report_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:get_form_patient",
+      "target": "function:db.py:get_patient",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:save_analysis_files",
+      "target": "function:app.py:draw_annotated",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:save_analysis_files",
+      "target": "function:app.py:dedupe_findings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:save_analysis_files",
+      "target": "function:app.py:link_findings_to_teeth",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:save_analysis_files",
+      "target": "function:db.py:save_analysis",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:get_detections",
+      "target": "function:app.py:run_detector",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:link_findings_to_teeth",
+      "target": "function:app.py:compute_overlap",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:fallback_paragraphs",
+      "target": "function:app.py:location_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:conditions_paragraphs",
+      "target": "function:app.py:location_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:conditions_paragraphs",
+      "target": "function:app.py:llm_output_is_valid",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:conditions_paragraphs",
+      "target": "function:app.py:fallback_paragraphs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:dedupe_findings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:link_findings_to_teeth",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:split_findings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:conditions_paragraphs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:conditions_table",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app.py:generate_report",
+      "target": "function:app.py:existing_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:register",
+      "target": "function:db.py:create_doctor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:register",
+      "target": "function:auth.py:doctor_json",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:register",
+      "target": "function:db.py:get_doctor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:login",
+      "target": "function:db.py:check_login",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:login",
+      "target": "function:auth.py:doctor_json",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:me",
+      "target": "function:db.py:get_doctor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:me",
+      "target": "function:auth.py:doctor_json",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:patients_list",
+      "target": "function:db.py:list_patients",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:auth.py:patients_add",
+      "target": "function:db.py:create_patient",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:init_db",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:create_doctor",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:check_login",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:get_doctor",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:create_patient",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:list_patients",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:get_patient",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:save_analysis",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:get_analysis",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:db.py:set_report_pdf",
+      "target": "function:db.py:get_conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:_inline",
+      "target": "function:pdf_report.py:_clean",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:_table",
+      "target": "function:pdf_report.py:_inline",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:_markdown_to_flowables",
+      "target": "function:pdf_report.py:_table",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:_markdown_to_flowables",
+      "target": "function:pdf_report.py:_inline",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:build_pdf",
+      "target": "function:pdf_report.py:_clean",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:build_pdf",
+      "target": "function:pdf_report.py:_image",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:build_pdf",
+      "target": "function:pdf_report.py:_markdown_to_flowables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pdf_report.py:build_pdf",
+      "target": "function:pdf_report.py:_table",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:pdf_report.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:auth.py",
+      "target": "file:db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "table:schema.sql:doctors",
+      "target": "file:db.py",
+      "type": "defines_schema",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "table:schema.sql:patients",
+      "target": "table:schema.sql:doctors",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "table:schema.sql:patients",
+      "target": "file:db.py",
+      "type": "defines_schema",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "table:schema.sql:images",
+      "target": "table:schema.sql:patients",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "table:schema.sql:images",
+      "target": "file:db.py",
+      "type": "defines_schema",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "table:schema.sql:ai_findings",
+      "target": "table:schema.sql:images",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "table:schema.sql:ai_findings",
+      "target": "file:db.py",
+      "type": "defines_schema",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "table:schema.sql:reports",
+      "target": "table:schema.sql:images",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "table:schema.sql:reports",
+      "target": "file:db.py",
+      "type": "defines_schema",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "file:static/dentai.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:templates/login.html",
+      "target": "file:static/dentai.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:app.py:root",
+      "target": "file:templates/index.html",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:auth.py:login_page",
+      "target": "file:templates/login.html",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:app.py:status",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:app.py:detect_objects",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:app.py:generate_report_route",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:app.py:analysis_pdf",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:auth.py:me",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:auth.py:logout",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:auth.py:patients_list",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/index.html",
+      "target": "function:auth.py:patients_add",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/login.html",
+      "target": "function:auth.py:register",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:templates/login.html",
+      "target": "function:auth.py:login",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:requirements.txt",
+      "target": "file:app.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:web-interface",
+      "name": "Web Interface",
+      "description": "Browser pages and shared styles that doctors use.",
+      "nodeIds": [
+        "file:templates/login.html",
+        "file:templates/index.html",
+        "file:static/dentai.css"
+      ]
+    },
+    {
+      "id": "layer:server-ai",
+      "name": "Server and AI Pipeline",
+      "description": "Flask routes, authentication, YOLO detection and report writing.",
+      "nodeIds": [
+        "file:app.py",
+        "file:auth.py"
+      ]
+    },
+    {
+      "id": "layer:reporting",
+      "name": "PDF Reporting",
+      "description": "Turns a saved analysis into a downloadable PDF.",
+      "nodeIds": [
+        "file:pdf_report.py"
+      ]
+    },
+    {
+      "id": "layer:data",
+      "name": "Data Layer",
+      "description": "PostgreSQL access code and table definitions.",
+      "nodeIds": [
+        "file:db.py",
+        "table:schema.sql:doctors",
+        "table:schema.sql:patients",
+        "table:schema.sql:images",
+        "table:schema.sql:ai_findings",
+        "table:schema.sql:reports"
+      ]
+    },
+    {
+      "id": "layer:setup",
+      "name": "Project Setup",
+      "description": "Dependencies and tool configuration.",
+      "nodeIds": [
+        "document:requirements.txt",
+        "config:.ua/config.json"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project overview",
+      "description": "DentAI is a Flask app for analyzing dental X-rays. There is no README, so start at app.py, which loads the models, registers routes and runs the Waitress server.",
+      "nodeIds": [
+        "file:app.py"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Dependencies",
+      "description": "requirements.txt shows the stack: Flask and Waitress for the web server, Ultralytics for detection, ReportLab for PDFs and psycopg for PostgreSQL.",
+      "nodeIds": [
+        "document:requirements.txt"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Sign-in and sessions",
+      "description": "login.html posts to auth.py, which validates input, starts a session and guards routes with login_required.",
+      "nodeIds": [
+        "file:templates/login.html",
+        "file:auth.py"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Doctor workspace",
+      "description": "index.html drives the workflow: choose a patient, upload an image, call /detect and /generate_report, then draw the results.",
+      "nodeIds": [
+        "file:templates/index.html",
+        "file:static/dentai.css"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Detection pipeline",
+      "description": "get_detections runs three YOLO models: tooth numbering, caries and other findings, each with its own thresholds. Results are cached by image hash.",
+      "nodeIds": [
+        "function:app.py:get_detections",
+        "function:app.py:run_detector"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Linking findings to teeth",
+      "description": "Each finding is matched to the tooth box that covers most of it, then duplicates per tooth are removed.",
+      "nodeIds": [
+        "function:app.py:link_findings_to_teeth",
+        "function:app.py:compute_overlap",
+        "function:app.py:dedupe_findings"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Report writing with guardrails",
+      "description": "A local Ollama model writes the explanation text. The code rejects invented tooth numbers and falls back to templated text; actions and tables are fixed in code.",
+      "nodeIds": [
+        "function:app.py:generate_report",
+        "function:app.py:conditions_paragraphs",
+        "function:app.py:llm_output_is_valid"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Persistence",
+      "description": "db.py saves the image paths, findings and report in one transaction into the tables defined in schema.sql.",
+      "nodeIds": [
+        "file:db.py",
+        "table:schema.sql:doctors",
+        "table:schema.sql:patients",
+        "table:schema.sql:images",
+        "table:schema.sql:ai_findings",
+        "table:schema.sql:reports"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "PDF export",
+      "description": "The PDF route in app.py loads a saved analysis and pdf_report.py renders it with images, report text and a findings table.",
+      "nodeIds": [
+        "function:app.py:analysis_pdf",
+        "file:pdf_report.py"
+      ]
+    }
+  ]
+}

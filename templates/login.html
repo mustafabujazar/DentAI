@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in · DentAI</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo-mark.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='dentai.css') }}" />
+  <style>
+    body { min-height:100vh; display:grid; place-items:center; padding:60px 20px 30px; }
+    .card { width:100%; max-width:400px; text-align:center; }
+    form { text-align:left; margin-top:24px; }
+    label { display:block; margin:14px 0 6px; font-size:13px; font-weight:500; }
+    .btn { width:100%; margin-top:20px; }
+    .link { background:none; border:0; color:var(--sage); cursor:pointer; margin-top:14px; }
+  </style>
+</head>
+<body>
+  <div class="notch"><i></i>DentAI Intelligence</div>
+
+  <main class="card">
+    <a class="logo" href="/login"><img src="{{ url_for('static', filename='logo-mark.svg') }}" width="34" height="34" alt="" />Dent<span>AI</span></a>
+    <h1 style="margin-top:18px">Welcome to DentAI</h1>
+    <p class="muted">AI-assisted dental imaging, made simple.</p>
+
+    <form id="form" novalidate>
+      <div id="nameRow" hidden>
+        <label for="name">Doctor name</label>
+        <input class="field" id="name" autocomplete="name" />
+      </div>
+      <label for="email">Email</label>
+      <input class="field" id="email" type="email" autocomplete="email" />
+      <label for="password">Password</label>
+      <input class="field" id="password" type="password" autocomplete="current-password" />
+      <label class="muted" style="font-weight:400"><input type="checkbox" id="show" /> Show password</label>
+
+      <p class="error" id="msg" role="alert"></p>
+      <button class="btn primary" id="submit">Sign in</button>
+    </form>
+
+    <button class="link" id="switch" type="button">Create an account</button>
+    <p class="muted" style="margin-top:20px">Designed to assist dental professionals. AI-generated findings require clinical review.</p>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let register = false;
+
+    // Switch between "Sign in" and "Create account"
+    $("switch").onclick = () => {
+      register = !register;
+      $("nameRow").hidden = !register;
+      $("submit").textContent = register ? "Create account" : "Sign in";
+      $("switch").textContent = register ? "I already have an account" : "Create an account";
+      $("msg").textContent = "";
+    };
+    $("show").onchange = () => { $("password").type = $("show").checked ? "text" : "password"; };
+
+    $("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("name").value.trim(), email = $("email").value.trim(), password = $("password").value;
+
+      // Basic checks before calling the server (the server checks again)
+      if (register && !name) return ($("msg").textContent = "Please enter your name.");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return ($("msg").textContent = "Enter a valid email address.");
+      if (!password || (register && password.length < 8)) return ($("msg").textContent = "Password must be at least 8 characters.");
+
+      $("msg").textContent = "";
+      $("submit").disabled = true;
+      try {
+        const res = await fetch(register ? "/api/register" : "/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        });
+        if (res.ok) return (location.href = "/");
+        $("msg").textContent = (await res.json()).error || "Something went wrong.";
+      } catch {
+        $("msg").textContent = "Could not reach the server.";
+      }
+      $("submit").disabled = false;
+    };
+  </script>
+</body>
+</html>

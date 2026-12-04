@@ -1,0 +1,7 @@
+flask
+waitress
+ultralytics
+pillow
+requests
+reportlab
+psycopg[binary]

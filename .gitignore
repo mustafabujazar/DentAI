@@ -1,0 +1,17 @@
+.env*
+secret.key
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+*credential*.json
+*secret*.json
+*service-account*.json
+
+# Runtime data: patient uploads, logs, bytecode
+uploads/
+*.log
+__pycache__/
+.ua/.trash-*/
